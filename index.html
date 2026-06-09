@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antoine Le Monze — Sound Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #0f0f0f;
+    --border: #1f1f1f;
+    --text: #e8e4dc;
+    --muted: #555;
+    --accent: #c8a96e;
+    --accent2: #4a7fa5;
+    --red: #b03a2e;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.35;
+  }
+
+  header {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 60px;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .header-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 80% 30%, rgba(74,127,165,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(200,169,110,0.05) 0%, transparent 60%);
+  }
+
+  .waveform-svg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    opacity: 0.04;
+  }
+
+  .header-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    animation: fadeUp 1s ease both;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 12vw, 160px);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    animation: fadeUp 1s 0.1s ease both;
+  }
+
+  h1 span { display: block; color: var(--accent); }
+
+  .header-sub {
+    margin-top: 32px;
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 500px;
+    animation: fadeUp 1s 0.2s ease both;
+  }
+
+  .header-meta {
+    position: absolute;
+    top: 60px;
+    right: 60px;
+    text-align: right;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    animation: fadeIn 1.5s 0.5s ease both;
+  }
+
+  .header-meta a {
+    color: var(--muted);
+    text-decoration: none;
+    display: block;
+    transition: color 0.2s;
+  }
+  .header-meta a:hover { color: var(--accent); }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    right: 60px;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    animation: fadeIn 2s 1s ease both;
+  }
+
+  section {
+    padding: 80px 60px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 60px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .projects {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: var(--border);
+  }
+
+  .project-card {
+    background: var(--surface);
+    padding: 48px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+    cursor: pointer;
+  }
+
+  .project-card:hover { background: #141414; }
+
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 0;
+    background: var(--card-accent, var(--accent));
+    transition: height 0.4s ease;
+  }
+
+  .project-card:hover::before { height: 100%; }
+
+  .project-number {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .project-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .project-subtitle {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--card-accent, var(--accent));
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .project-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    color: #888;
+    line-height: 1.8;
+    margin-bottom: 32px;
+    font-style: italic;
+  }
+
+  .project-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+
+  .spec-tag {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .project-card:hover .spec-tag {
+    border-color: var(--card-accent, var(--accent));
+    color: var(--card-accent, var(--accent));
+  }
+
+  .project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+  }
+
+  .project-link:hover {
+    color: var(--card-accent, var(--accent));
+    border-color: var(--card-accent, var(--accent));
+  }
+
+  .project-link::after { content: '→'; }
+
+  .project-card.full { grid-column: 1 / -1; }
+  .full .project-title { font-size: 64px; }
+
+  .full-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .about-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    line-height: 1;
+    color: var(--text);
+    margin-bottom: 32px;
+  }
+
+  .about-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    color: #888;
+    line-height: 1.9;
+    font-style: italic;
+  }
+
+  .skills-list { list-style: none; }
+
+  .skills-list li {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .skills-list li span { color: var(--accent); }
+
+  footer {
+    padding: 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .footer-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    color: var(--border);
+    letter-spacing: 0.05em;
+  }
+
+  .footer-contact { text-align: right; }
+
+  .footer-contact a {
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    transition: color 0.2s;
+    margin-bottom: 6px;
+  }
+
+  .footer-contact a:hover { color: var(--accent); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .link-placeholder {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+    font-style: normal;
+  }
+
+  .link-placeholder::after { content: '→'; }
+
+  @media (max-width: 768px) {
+    header, section, footer { padding: 40px 24px; }
+    .projects { grid-template-columns: 1fr; }
+    .project-card.full .full-inner { grid-template-columns: 1fr; }
+    .about-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 64px; }
+    .header-meta { top: 24px; right: 24px; }
+    .scroll-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-bg"></div>
+  <svg class="waveform-svg" viewBox="0 0 1000 120" preserveAspectRatio="none">
+    <polyline points="0,60 20,60 30,20 40,100 55,10 65,110 80,30 90,90 105,50 120,70 130,15 145,95 160,40 175,80 185,25 200,75 215,55 225,45 240,85 255,30 270,70 280,50 295,20 310,100 325,35 335,65 350,10 365,90 380,45 395,75 410,25 425,85 435,55 450,40 465,80 480,15 495,95 510,50 525,70 540,30 555,90 570,20 585,100 600,45 615,65 630,10 645,85 660,35 675,75 690,25 705,80 720,55 735,40 750,70 765,20 780,90 795,50 810,65 825,30 840,85 855,15 870,100 885,45 900,70 915,25 930,80 945,55 960,40 975,75 990,60 1000,60"
+      fill="none" stroke="white" stroke-width="1"/>
+  </svg>
+
+  <div class="header-meta">
+    <a href="mailto:antonlemonze@gmail.com">antonlemonze@gmail.com</a>
+    <a href="tel:+33745260629">+33 7 45 26 06 29</a>
+    <br>
+    <span>Portfolio 2024–2025</span>
+  </div>
+
+  <p class="header-eyebrow">Sound Designer · Audio Post-Production</p>
+  <h1>Antoine<span>Le Monze</span></h1>
+  <p class="header-sub">Immersive sound design — Dolby Atmos · 5.1 · 7.1.2<br>Re-sound design, Foley, ADR, Mixing & Mastering</p>
+
+  <div class="scroll-hint">Scroll</div>
+</header>
+
+<section>
+  <p class="section-label">Projects</p>
+
+  <div class="projects">
+
+    <!-- BLACK CLOVER -->
+    <div class="project-card reveal" style="--card-accent: #c8a96e;">
+      <p class="project-number">01 / 05</p>
+      <h2 class="project-title">Black Clover</h2>
+      <p class="project-subtitle">Full re-sound design</p>
+      <p class="project-desc">A complete reconstruction of the sonic world of a combat scene — every layer rebuilt from scratch to amplify the rhythmic violence and magical energy of the Black Clover universe. The goal: make the viewer feel the power before they see it.</p>
+      <div class="project-specs">
+        <span class="spec-tag">Foley</span>
+        <span class="spec-tag">SFX</span>
+        <span class="spec-tag">AMB</span>
+        <span class="spec-tag">ADR</span>
+        <span class="spec-tag">7.1.2</span>
+        <span class="spec-tag">Dolby Atmos</span>
+      </div>
+      <span class="link-placeholder">Video link coming soon</span>
+    </div>
+
+    <!-- ARCANE -->
+    <div class="project-card reveal" style="--card-accent: #4a7fa5;">
+      <p class="project-number">02 / 05</p>
+      <h2 class="project-title">Arcane</h2>
+      <p class="project-subtitle">Full re-sound design</p>
+      <p class="project-desc">The ambition: match the standard of Netflix's original post-production. Every industrial texture of Zaun, every magical resonance of Piltover rebuilt from zero — a demonstration of cinematic sound design at the highest level.</p>
+      <div class="project-specs">
+        <span class="spec-tag">Foley</span>
+        <span class="spec-tag">SFX</span>
+        <span class="spec-tag">AMB</span>
+        <span class="spec-tag">ADR</span>
+        <span class="spec-tag">5.1</span>
+        <span class="spec-tag">Dolby Atmos</span>
+      </div>
+      <span class="link-placeholder">Video link coming soon</span>
+    </div>
+
+    <!-- VIOLET EVERGARDEN -->
+    <div class="project-card reveal" style="--card-accent: #8a9fa8;">
+      <p class="project-number">03 / 05</p>
+      <h2 class="project-title">Violet Evergarden</h2>
+      <p class="project-subtitle">Full re-sound design</p>
+      <p class="project-desc">A radically different approach: delicacy and space. The goal was to sculpt silence as much as sound — each Foley detail crafted with clockwork precision to serve the fragile emotion of the scene. Original score recorded on a grand piano.</p>
+      <div class="project-specs">
+        <span class="spec-tag">Foley</span>
+        <span class="spec-tag">SFX</span>
+        <span class="spec-tag">AMB</span>
+        <span class="spec-tag">ADR</span>
+        <span class="spec-tag">Original Score</span>
+        <span class="spec-tag">5.1</span>
+      </div>
+      <span class="link-placeholder">Video link coming soon</span>
+    </div>
+
+    <!-- HUNTER X HUNTER -->
+    <div class="project-card reveal" style="--card-accent: #7a6a9a;">
+      <p class="project-number">04 / 05</p>
+      <h2 class="project-title">Hunter × Hunter</h2>
+      <p class="project-subtitle">Sound design · EP 131</p>
+      <p class="project-desc">Translating a character's aura into sound. Modular synthesis and organic, threatening textures sculpt the energy and transformation of a key scene — a sonic space that evokes as much as it illustrates.</p>
+      <div class="project-specs">
+        <span class="spec-tag">Synthesis</span>
+        <span class="spec-tag">SFX</span>
+        <span class="spec-tag">AMB</span>
+        <span class="spec-tag">7.1.2</span>
+      </div>
+      <a href="https://drive.google.com/file/d/1WO9JKME4dVfB_198sj6npgXGHH9Y2Czf/view?usp=sharing" target="_blank" class="project-link">Watch project</a>
+    </div>
+
+    <!-- TERMINATOR 2 -->
+    <div class="project-card full reveal" style="--card-accent: #b03a2e;">
+      <div class="full-inner">
+        <div>
+          <p class="project-number">05 / 05 — Flagship project</p>
+          <h2 class="project-title">Terminator 2</h2>
+          <p class="project-subtitle">Full re-sound design · 6 min · Advanced Diploma · Abbey Road Institute, London</p>
+        </div>
+        <div>
+          <p class="project-desc">The most ambitious project: 6 full minutes of Terminator 2 entirely re-designed from scratch. Completed as the final project of the Advanced Diploma in Audio Post-Production for Film & TV at Abbey Road Institute, London. Field recordings captured on-site at a steel factory. Every sonic element — Foley, SFX, ambiences, ADR, score — rebuilt to stand alongside one of the most iconic soundtracks in Hollywood history.</p>
+          <div class="project-specs">
+            <span class="spec-tag">Foley</span>
+            <span class="spec-tag">SFX</span>
+            <span class="spec-tag">AMB</span>
+            <span class="spec-tag">ADR</span>
+            <span class="spec-tag">Score</span>
+            <span class="spec-tag">7.1.2</span>
+            <span class="spec-tag">Dolby Atmos</span>
+            <span class="spec-tag">Field Recording</span>
+          </div>
+          <span class="link-placeholder">Video link coming soon</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section>
+  <p class="section-label">About</p>
+  <div class="about-grid">
+    <div class="reveal">
+      <h2 class="about-title">Sound<br>Designer</h2>
+      <p class="about-body">Sound engineer specialising in audio post-production for Film & TV, trained at Abbey Road Institute, London (Advanced Diploma in Audio Post-Production). My approach: every project has a precise sonic intention — not generic re-sound design, but a clear narrative purpose behind every texture, space, and dynamic choice.</p>
+    </div>
+    <ul class="skills-list reveal">
+      <li>Re-sound Design <span>Foley · SFX · AMB · ADR</span></li>
+      <li>Immersive Formats <span>5.1 · 7.1.2 · Dolby Atmos</span></li>
+      <li>Binaural / BIN <span>Headphone rendering</span></li>
+      <li>Mixing & Mastering <span>Post-production</span></li>
+      <li>Sound Synthesis <span>Modular · SFX design</span></li>
+      <li>Field Recording <span>Location sound</span></li>
+      <li>DAW <span>Pro Tools</span></li>
+      <li>Tools <span>Dolby Atmos · DaVinci Resolve · Dante</span></li>
+      <li>Training <span>Abbey Road Institute, London</span></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p class="footer-name">Le Monze</p>
+  <div class="footer-contact">
+    <a href="mailto:antonlemonze@gmail.com">antonlemonze@gmail.com</a>
+    <a href="tel:+33745260629">+33 7 45 26 06 29</a>
+  </div>
+</footer>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
